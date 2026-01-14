@@ -1,0 +1,13 @@
+# Django .gitignore
+*.py[cod]
+*$py.class
+__pycache__/
+db.sqlite3
+.env
+.venv
+venv/
+static/
+media/
+*.log
+.vscode/
+.idea/
