@@ -1,0 +1,106 @@
+{% extends "base.html" %}<!-- title -->
+{% block title %}Estimate Project{% endblock %}<!-- content -->
+{% block content %}
+<div class="card">
+  <h2
+    style="
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    "
+  >
+    Project Requirements
+  </h2>
+
+  <form method="POST" action="{% url 'estimate_project' %}">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="project_type">Project Type</label>
+      <select name="project_type" id="project_type" required>
+        <option value="" disabled selected>Select project type</option>
+        <option value="AI Application">AI Application</option>
+        <option value="ML Application">ML Application</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="industry">Industry</label>
+      <select name="industry" id="industry" required>
+        <option value="" disabled selected>Select industry</option>
+        <option value="Enterprise">Enterprise</option>
+        <option value="IT Services">IT Services</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Project Description</label>
+      <textarea
+        name="description"
+        id="description"
+        rows="4"
+        placeholder="Describe your project goal and core logic..."
+        required
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Key Features</label>
+      <div class="checkbox-group">
+        <label class="checkbox-item">
+          <input type="checkbox" name="features" value="Admin Dashboard" />
+          Admin Dashboard
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="features" value="Cost Estimation" /> Cost
+          Estimation
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="features" value="Risk Analysis" /> Risk
+          Analysis
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" name="features" value="PDF Report" /> PDF
+          Report
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="target_users">Target Users</label>
+      <select name="target_users" id="target_users" required>
+        <option value="" disabled selected>Select target audience</option>
+        <option value="Internal Employees">Internal Employees</option>
+        <option value="B2B Clients">B2B Clients</option>
+        <option value="B2C Consumers">B2C Consumers</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="timeline">Timeline Expectation</label>
+      <select name="timeline" id="timeline" required>
+        <option value="" disabled selected>Select duration</option>
+        <option value="1-3 Months">1-3 Months</option>
+        <option value="3-6 Months">3-6 Months</option>
+        <option value="6+ Months">6+ Months</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="budget">Budget Range (Optional)</label>
+      <select name="budget" id="budget">
+        <option value="" selected>Not specified</option>
+        <option value="$5k - $15k">$5k - $15k</option>
+        <option value="$15k - $50k">$15k - $50k</option>
+        <option value="$50k+">$50k+</option>
+      </select>
+    </div>
+
+    <div style="margin-top: 30px">
+      <button type="submit" class="btn" style="width: 100%">
+        Generate Estimation
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
