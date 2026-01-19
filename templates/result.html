@@ -26,25 +26,25 @@
 
   <div class="result-item">
     <p class="result-label">Project Type</p>
-    <p class="result-value">{{ data.project_type }}</p>
+    <p class="result-value">{{ input.project_type }}</p>
   </div>
 
   <div class="result-item">
     <p class="result-label">Industry</p>
-    <p class="result-value">{{ data.industry }}</p>
+    <p class="result-value">{{ input.industry }}</p>
   </div>
 
   <div class="result-item">
     <p class="result-label">Description</p>
     <p class="result-value" style="font-size: 1rem; opacity: 0.9">
-      {{ data.description }}
+      {{ input.description }}
     </p>
   </div>
 
   <div class="result-item">
     <p class="result-label">Key Features</p>
     <div class="result-value">
-      {% if data.features %}
+      {% if input.features %}
       <ul
         style="
           list-style: none;
@@ -54,7 +54,7 @@
           margin-top: 8px;
         "
       >
-        {% for feature in data.features %}
+        {% for feature in input.features %}
         <li
           style="
             background: #0f172a;
@@ -78,18 +78,18 @@
 
   <div class="result-item">
     <p class="result-label">Target Users</p>
-    <p class="result-value">{{ data.target_users }}</p>
+    <p class="result-value">{{ input.target_users }}</p>
   </div>
 
   <div class="result-item">
     <p class="result-label">Timeline Expectation</p>
-    <p class="result-value">{{ data.timeline }}</p>
+    <p class="result-value">{{ input.timeline }}</p>
   </div>
 
   <div class="result-item" style="border-bottom: none">
     <p class="result-label">Budget Range</p>
     <p class="result-value">
-      {% if data.budget %} {{ data.budget }} {% else %}
+      {% if input.budget %} {{ input.budget }} {% else %}
       <span style="color: var(--text-muted)">Not specified</span>
       {% endif %}
     </p>
@@ -102,7 +102,62 @@
       style="flex: 1; background: transparent; border: 1px solid var(--primary)"
       >New Estimation</a
     >
+    <a
+      href="{% url 'download_pdf' %}"
+      class="btn"
+      style="flex: 1; background: var(--accent); color: white"
+      >Download PDF</a
+    >
     <a href="{% url 'home' %}" class="btn" style="flex: 1">Back to Home</a>
   </div>
 </div>
 {% endblock %}
+
+<!-- AI Estimation Output -->
+<div
+  class="result-item"
+  style="
+    margin-top: 30px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  "
+>
+  <p class="result-label">AI Estimation Summary</p>
+
+  {% if ai.error %}
+  <p style="color: #ef4444">{{ ai.error }}</p>
+  {% else %}
+
+  <div style="display: grid; gap: 15px; margin-top: 10px">
+    <div>
+      <strong>Recommended Tech Stack:</strong>
+      <p>{{ ai.tech_stack }}</p>
+    </div>
+
+    <div>
+      <strong>Estimated Timeline:</strong>
+      <p>{{ ai.timeline }}</p>
+    </div>
+
+    <div>
+      <strong>Cost Estimation:</strong>
+      <p>{{ ai.cost_estimation }}</p>
+    </div>
+
+    <div>
+      <strong>Recommended Team Size:</strong>
+      <p>{{ ai.team_size }}</p>
+    </div>
+
+    <div>
+      <strong>Risk Analysis:</strong>
+      <ul>
+        {% for risk in ai.risks %}
+        <li>{{ risk }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% endif %}
+</div>
