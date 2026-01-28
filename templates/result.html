@@ -2,50 +2,127 @@
 {% block title %}AI Estimation Analysis{% endblock %}<!-- content -->
 {% block content %}
 <style>
-  /* Override base container to be full-width */
+  /* Lock page height and disable page scrolling */
+  body {
+    overflow: hidden !important;
+    height: 100vh !important;
+  }
+  
+  /* Hide header and footer on result page */
+  header,
+  footer {
+    display: none !important;
+  }
+  
+  /* Override main element */
+  main {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  /* Override base container to be full-width and fixed height */
   .container {
     max-width: 100% !important;
     margin: 0 !important;
-    padding: 20px 40px !important;
+    padding: 0 !important;
+    height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
   }
   
-  /* Two-column equal-height layout */
+  /* Result page wrapper - takes full height */
+  .result-page-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 20px 40px;
+    min-height: 0;
+    height: 100%;
+  }
+  
+  /* Two-column fixed layout */
   .two-column-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 30px;
-    margin-bottom: 40px;
+    flex: 1;
+    min-height: 0;
     align-items: stretch;
+    overflow: hidden;
   }
   
-  /* Ensure cards stretch to equal height */
-  .two-column-layout .card {
+  /* Left panel - Project Overview (static, no scrolling) */
+  .two-column-layout .card:first-child {
     display: flex;
     flex-direction: column;
     height: 100%;
+    overflow: hidden;
+    min-height: 0;
   }
   
-  /* Remove all inner scrollbars - let page scroll naturally */
-  .two-column-layout .card,
-  .two-column-layout .card > div {
-    overflow: visible !important;
-    max-height: none !important;
+  /* Left panel content area - static, no scrolling, shows all details */
+  .project-overview-content {
+    flex: 1;
+    overflow: visible;
+    min-height: 0;
+  }
+  
+  /* Right panel - AI Estimation Analysis (scrollable) */
+  .two-column-layout .card:last-child {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  
+  /* Bottom action bar - spans full width */
+  .result-action-bar {
+    padding: 20px 40px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .result-action-bar .btn {
+    min-width: 150px;
   }
   
   /* Responsive: stack on mobile */
   @media (max-width: 768px) {
-    .container {
+    .result-page-wrapper {
       padding: 20px !important;
     }
     .two-column-layout {
       grid-template-columns: 1fr !important;
     }
+    /* On mobile, allow page scrolling */
+    body {
+      overflow-y: auto !important;
+    }
+    .two-column-layout .card:last-child {
+      overflow-y: visible !important;
+    }
+    .project-overview-content {
+      overflow-y: visible !important;
+    }
   }
 </style>
+
+<div class="result-page-wrapper">
 <!-- Two Column Layout: Project Overview and AI Estimation Analysis -->
 <div class="two-column-layout">
   <!-- Project Overview Summary -->
-  <div class="card" style="display: flex; flex-direction: column">
+  <div class="card">
+  <div class="project-overview-content">
   <div
     style="
       display: flex;
@@ -137,6 +214,7 @@
       <span style="color: var(--text-muted)">Not specified</span>
       {% endif %}
     </p>
+  </div>
   </div>
 </div>
 
@@ -336,6 +414,25 @@
     </p>
   </div>
 
+  <!-- Why This Estimate? -->
+  {% if parsed_ai.explanation %}
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <div style="cursor: pointer; user-select: none" onclick="toggleExplanation()">
+      <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+        🧠 Why This Estimate?
+        <span id="explanation-toggle" style="font-size: 0.9rem; color: var(--text-muted); margin-left: auto">▼</span>
+      </h3>
+    </div>
+    <div id="explanation-content" style="display: none; margin-top: 12px; padding: 12px; background: rgba(99, 102, 241, 0.05); border-left: 3px solid var(--primary); border-radius: 6px">
+      <ul style="margin-left: 20px; margin-top: 8px; color: white; line-height: 1.8">
+        {% for item in parsed_ai.explanation %}
+        <li style="margin-bottom: 8px">{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
   <!-- Potential Risks -->
   <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: none">
     <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
@@ -364,22 +461,37 @@
   </div>
   {% endif %}
 </div>
+</div>
 
-<!-- Navigation Buttons - Centered at Bottom -->
-<div style="display: flex; justify-content: center; gap: 15px; margin-top: 40px">
+<!-- Bottom Action Bar -->
+<div class="result-action-bar">
   <a
     href="{% url 'estimate_project' %}"
     class="btn"
-    style="background: transparent; border: 1px solid var(--primary); min-width: 150px"
+    style="background: transparent; border: 1px solid var(--primary)"
     >New Estimation</a
   >
   <a
     href="{% url 'download_pdf' %}"
     class="btn"
-    style="background: var(--accent); color: white; min-width: 150px"
+    style="background: var(--accent); color: white"
     >Download PDF</a
   >
-  <a href="{% url 'home' %}" class="btn" style="min-width: 150px">Back to Home</a>
+  <a href="{% url 'home' %}" class="btn">Back to Home</a>
 </div>
 </div>
+
+<script>
+  function toggleExplanation() {
+    const content = document.getElementById('explanation-content');
+    const toggle = document.getElementById('explanation-toggle');
+    if (content.style.display === 'none') {
+      content.style.display = 'block';
+      toggle.textContent = '▲';
+    } else {
+      content.style.display = 'none';
+      toggle.textContent = '▼';
+    }
+  }
+</script>
 {% endblock %}

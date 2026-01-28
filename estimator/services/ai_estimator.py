@@ -82,7 +82,17 @@ The project data includes a "team_configuration" object with predefined roles an
 ### Output Requirements:
 You must return a JSON object with EXACTLY the following keys:
 1. "tech_stack": (string) A comprehensive list and justification of the chosen technology stack.
-2. "timeline": (string) A detailed breakdown of development phases and the total estimated time to delivery. Consider project type, industry, AND team composition when estimating phases.
+2. "timeline": (array of objects) A structured breakdown of development phases. Each object must have:
+   - "phase": (string) Phase name (e.g., "Discovery & Requirements", "Frontend Development")
+   - "duration": (string) Duration estimate (e.g., "1 week", "2-3 weeks", "3 months")
+   - "details": (string, optional) Additional details about the phase (e.g., "Stakeholder interviews, define data sources")
+   Example format:
+   [
+     {{"phase": "Discovery & Requirements", "duration": "1 week", "details": "Stakeholder interviews, define data sources"}},
+     {{"phase": "Frontend Development", "duration": "2 weeks", "details": "React components, UI implementation"}},
+     {{"phase": "Backend API Development", "duration": "2 weeks", "details": "REST API, database setup"}}
+   ]
+   Consider project type, industry, AND team composition when estimating phases.
 3. "cost_estimation": (object) A structured cost estimation with:
    - "total_budget": (string) Total estimated budget range in USD format (e.g., "$280,000 – $320,000 USD")
    - "breakdown": (array of objects) Detailed cost breakdown. Each object must have:
@@ -106,6 +116,14 @@ You must return a JSON object with EXACTLY the following keys:
    - Complex AI platforms (lower due to scalability challenges)
    - Missing critical team roles (lower by 10-20 points per missing critical role)
    - Team capacity constraints (lower if team is insufficient for project scope)
+8. "explanation": (array of strings) A clear, transparent explanation of WHY the estimation values were chosen. Provide 4-8 bullet points explaining:
+   - How the selected industry influenced risk, timeline, and cost (e.g., "Healthcare industry requires HIPAA compliance, adding 2 weeks to timeline and $15k to budget")
+   - How team composition affected delivery speed (e.g., "Strong AI/ML team of 3 engineers reduced model development duration by 1 week")
+   - How missing roles increased risk or extended timeline (e.g., "Missing DevOps role increased deployment risk and extends deployment timeline by 2 weeks")
+   - How strong roles reduced effort or improved confidence (e.g., "Presence of 2 QA testers allows parallel testing, reducing quality risks")
+   - How project type affected scope and complexity (e.g., "MVP project type focused on core features, reducing initial cost by 30%")
+   - Any other key factors that shaped the estimation
+   Be specific, clear, and transparent. Each explanation should help users understand the reasoning behind the numbers.
 
 CRITICAL: For "cost_estimation", you MUST return a structured JSON object (not a string) with "total_budget" and "breakdown" array. Each breakdown item MUST have a full descriptive "role" name, not abbreviations.
 
@@ -141,4 +159,5 @@ Return ONLY raw JSON data.
             "team_impact_analysis": ["Unable to analyze team impact due to estimation failure"],
             "risks": ["Service temporarily unavailable", "Check Groq API connectivity"],
             "confidence_score": 0,
+            "explanation": ["Unable to generate explanations due to estimation failure"],
         }

@@ -306,6 +306,13 @@ def generate_estimation_pdf(input_data, ai_data):
     # Format team impact analysis
     team_impact_html = _format_team_impact_analysis(ai_data.get("team_impact_analysis", []))
     
+    # Format explanation
+    explanation = ai_data.get("explanation", [])
+    if isinstance(explanation, list) and explanation:
+        explanation_html = '<ul>' + ''.join([f'<li>{_escape_html(str(item))}</li>' for item in explanation]) + '</ul>'
+    else:
+        explanation_html = '<p>No explanation available.</p>'
+    
     # Render HTML template
     html_content = render_to_string(
         'pdf_report.html',
@@ -318,6 +325,7 @@ def generate_estimation_pdf(input_data, ai_data):
             'team_config_html': team_config_html,
             'team_impact_html': team_impact_html,
             'confidence_score_html': confidence_score_html,
+            'explanation_html': explanation_html,
             'risks_html': risks_html,
         }
     )

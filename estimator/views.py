@@ -66,6 +66,7 @@ def estimate_project(request):
                 "team_impact_analysis": ai_result.get("team_impact_analysis", []),
                 "risks": ai_result.get("risks", []),
                 "confidence_score": ai_result.get("confidence_score", 0),
+                "explanation": ai_result.get("explanation", []),
             }
 
         # Store in session for result page and PDF generation

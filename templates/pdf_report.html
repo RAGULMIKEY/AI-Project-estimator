@@ -290,6 +290,14 @@
         {{ confidence_score_html|safe }}
     </section>
     
+    <!-- Why This Estimate? -->
+    {% if explanation_html %}
+    <section class="section">
+        <h2>Why This Estimate?</h2>
+        {{ explanation_html|safe }}
+    </section>
+    {% endif %}
+    
     <!-- Potential Risks -->
     <section class="section">
         <h2>Potential Risks</h2>

@@ -75,46 +75,73 @@ def parse_timeline_data(timeline_data):
     timeline_text = str(timeline_data)
     phases = []
     
-    # Try to extract phase information
-    # Look for patterns like "Phase 1: 2 weeks" or "Design: 3-4 weeks"
-    phase_matches = re.findall(
-        r'([^:]+?):\s*([\d\-\s]+(?:\s*(?:weeks?|months?|days?))?)',
-        timeline_text,
-        re.IGNORECASE
-    )
+    # Normalize line breaks
+    timeline_text = timeline_text.replace('\\n', '\n').replace('\r\n', '\n')
     
-    if phase_matches:
-        for phase, duration in phase_matches:
-            phases.append({
-                "phase": phase.strip(),
-                "duration": duration.strip(),
-                "details": ""
-            })
-    else:
-        # Fallback: split by lines or periods
-        lines = re.split(r'\n+|\.\s+', timeline_text)
-        for i, line in enumerate(lines[:8], 1):  # Limit to 8 phases
-            line = line.strip()
-            if len(line) > 5:
-                # Try to extract duration
-                duration_match = re.search(
-                    r'([\d\-\s]+(?:\s*(?:weeks?|months?|days?))?)',
-                    line,
-                    re.IGNORECASE
-                )
-                if duration_match:
-                    duration = duration_match.group(1)
-                    phase = line.replace(duration, '').strip()
+    # Split into lines for processing
+    lines = re.split(r'\n+', timeline_text)
+    
+    for line in lines:
+        line = line.strip()
+        if not line or len(line) < 5:
+            continue
+        
+        # Remove bullet markers and numbering
+        line = re.sub(r'^[-•*▪▫]\s+', '', line)
+        line = re.sub(r'^Phase\s+\d+[:.]?\s*', '', line, flags=re.IGNORECASE)
+        line = re.sub(r'^\d+[.)]\s+', '', line)
+        
+        # Skip summary lines
+        if re.search(r'^(total|summary|estimated duration)', line, re.IGNORECASE):
+            continue
+        
+        # Pattern 1: "Phase Name (duration)" or "Phase Name: duration"
+        # Try to extract duration first
+        duration_match = re.search(
+            r'\(([\d\-\s]+(?:\s*(?:weeks?|months?|days?))?)\)|:\s*([\d\-\s]+(?:\s*(?:weeks?|months?|days?))?)(?:\s|$)',
+            line,
+            re.IGNORECASE
+        )
+        
+        if duration_match:
+            # Get duration from either group
+            duration = (duration_match.group(1) or duration_match.group(2)).strip()
+            
+            # Extract phase name by removing duration and parentheses
+            phase_name = line
+            # Remove duration in parentheses
+            phase_name = re.sub(r'\s*\([^)]*' + re.escape(duration) + r'[^)]*\)', '', phase_name)
+            # Remove duration after colon
+            phase_name = re.sub(r':\s*' + re.escape(duration) + r'(?:\s|$)', '', phase_name)
+            phase_name = phase_name.strip()
+            
+            # Extract details (additional text in parentheses that's not the duration)
+            details_match = re.findall(r'\(([^)]+)\)', line)
+            details = ""
+            for detail in details_match:
+                if duration not in detail:  # This is additional detail, not the duration
+                    details = detail
+                    break
+            
+            if phase_name:
+                phases.append({
+                    "phase": phase_name,
+                    "duration": duration,
+                    "details": details
+                })
+        else:
+            # No duration found, but check if line contains phase-like content
+            # Look for common phase indicators
+            if re.search(r'(phase|development|design|testing|deployment|requirements)', line, re.IGNORECASE):
+                # Try to find any duration elsewhere in the line
+                any_duration = re.search(r'([\d\-\s]+(?:\s*(?:weeks?|months?|days?))?)', line, re.IGNORECASE)
+                if any_duration:
+                    duration = any_duration.group(1).strip()
+                    phase_name = line.replace(duration, '').strip()
                     phases.append({
-                        "phase": phase or f"Phase {i}",
+                        "phase": phase_name,
                         "duration": duration,
                         "details": ""
-                    })
-                else:
-                    phases.append({
-                        "phase": f"Phase {i}",
-                        "duration": "N/A",
-                        "details": line
                     })
     
     return phases
