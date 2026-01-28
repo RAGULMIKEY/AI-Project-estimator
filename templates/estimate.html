@@ -19,18 +19,56 @@
       <label for="project_type">Project Type</label>
       <select name="project_type" id="project_type" required>
         <option value="" disabled selected>Select project type</option>
-        <option value="AI Application">AI Application</option>
-        <option value="ML Application">ML Application</option>
+        <option value="AI Chatbot">AI Chatbot</option>
+        <option value="AI SaaS Platform">AI SaaS Platform</option>
+        <option value="ML Model Development">ML Model Development</option>
+        <option value="Data Analytics Platform">Data Analytics Platform</option>
+        <option value="Automation / RPA Tool">Automation / RPA Tool</option>
+        <option value="Internal Enterprise Tool">Internal Enterprise Tool</option>
+        <option value="Web Application">Web Application</option>
+        <option value="Mobile Application">Mobile Application</option>
+        <option value="MVP / Proof of Concept">MVP / Proof of Concept</option>
+        <option value="Custom Project Type">Custom Project Type</option>
       </select>
+    </div>
+
+    <div class="form-group" id="custom_project_type_group" style="display: none;">
+      <label for="custom_project_type">Custom Project Type</label>
+      <input
+        type="text"
+        name="custom_project_type"
+        id="custom_project_type"
+        placeholder="Enter your custom project type..."
+      />
     </div>
 
     <div class="form-group">
       <label for="industry">Industry</label>
       <select name="industry" id="industry" required>
         <option value="" disabled selected>Select industry</option>
-        <option value="Enterprise">Enterprise</option>
+        <option value="Enterprise (Internal Tools)">Enterprise (Internal Tools)</option>
         <option value="IT Services">IT Services</option>
+        <option value="Healthcare">Healthcare</option>
+        <option value="FinTech">FinTech</option>
+        <option value="EdTech">EdTech</option>
+        <option value="E-commerce">E-commerce</option>
+        <option value="Manufacturing">Manufacturing</option>
+        <option value="Logistics & Supply Chain">Logistics & Supply Chain</option>
+        <option value="SaaS / Product Company">SaaS / Product Company</option>
+        <option value="Government / Public Sector">Government / Public Sector</option>
+        <option value="Startup">Startup</option>
+        <option value="Custom Industry">Custom Industry</option>
       </select>
+    </div>
+
+    <div class="form-group" id="custom_industry_group" style="display: none;">
+      <label for="custom_industry">Custom Industry</label>
+      <input
+        type="text"
+        name="custom_industry"
+        id="custom_industry"
+        placeholder="Enter your custom industry..."
+      />
     </div>
 
     <div class="form-group">
@@ -96,6 +134,158 @@
       </select>
     </div>
 
+    <!-- Team Configuration Section -->
+    <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid var(--border)">
+      <h2
+        style="
+          margin-bottom: 25px;
+          border-bottom: 1px solid var(--border);
+          padding-bottom: 10px;
+          font-size: 1.3rem;
+        "
+      >
+        Team Configuration
+      </h2>
+      <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem">
+        Specify your team composition. This helps the AI adjust timeline, risk, and cost estimates based on available capabilities.
+      </p>
+
+      <!-- Predefined Roles -->
+      <div style="margin-bottom: 30px">
+        <label style="margin-bottom: 15px; display: block; font-weight: 600; color: var(--text-muted)">
+          Predefined Roles
+        </label>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px">
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_frontend" style="font-size: 0.9rem; font-weight: 500">Frontend Engineer</label>
+            <input
+              type="number"
+              name="team_frontend"
+              id="team_frontend"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_backend" style="font-size: 0.9rem; font-weight: 500">Backend Engineer</label>
+            <input
+              type="number"
+              name="team_backend"
+              id="team_backend"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_fullstack" style="font-size: 0.9rem; font-weight: 500">Full-Stack Engineer</label>
+            <input
+              type="number"
+              name="team_fullstack"
+              id="team_fullstack"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_uiux" style="font-size: 0.9rem; font-weight: 500">UI/UX Designer</label>
+            <input
+              type="number"
+              name="team_uiux"
+              id="team_uiux"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_ai_ml" style="font-size: 0.9rem; font-weight: 500">AI / ML Engineer</label>
+            <input
+              type="number"
+              name="team_ai_ml"
+              id="team_ai_ml"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_data" style="font-size: 0.9rem; font-weight: 500">Data Engineer</label>
+            <input
+              type="number"
+              name="team_data"
+              id="team_data"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_qa" style="font-size: 0.9rem; font-weight: 500">QA / Tester</label>
+            <input
+              type="number"
+              name="team_qa"
+              id="team_qa"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_devops" style="font-size: 0.9rem; font-weight: 500">DevOps / Cloud Engineer</label>
+            <input
+              type="number"
+              name="team_devops"
+              id="team_devops"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="team_pm" style="font-size: 0.9rem; font-weight: 500">Project Manager / Product Owner</label>
+            <input
+              type="number"
+              name="team_pm"
+              id="team_pm"
+              min="0"
+              max="5"
+              value="0"
+              style="width: 100%"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Roles -->
+      <div style="margin-bottom: 30px">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px">
+          <label style="margin-bottom: 0; font-weight: 600; color: var(--text-muted)">
+            Custom Roles
+          </label>
+          <button
+            type="button"
+            id="add_custom_role"
+            class="btn"
+            style="padding: 8px 16px; font-size: 0.9rem; background: rgba(99, 102, 241, 0.2); color: var(--primary); border: 1px solid var(--primary)"
+          >
+            + Add Custom Role
+          </button>
+        </div>
+        <div id="custom_roles_container"></div>
+      </div>
+    </div>
+
     <div style="margin-top: 30px">
       <button type="submit" class="btn" style="width: 100%">
         Generate Estimation
@@ -103,4 +293,91 @@
     </div>
   </form>
 </div>
+
+<script>
+  // Show/hide custom project type input
+  document.getElementById('project_type').addEventListener('change', function() {
+    const customGroup = document.getElementById('custom_project_type_group');
+    const customInput = document.getElementById('custom_project_type');
+    if (this.value === 'Custom Project Type') {
+      customGroup.style.display = 'block';
+      customInput.required = true;
+    } else {
+      customGroup.style.display = 'none';
+      customInput.required = false;
+      customInput.value = '';
+    }
+  });
+
+  // Show/hide custom industry input
+  document.getElementById('industry').addEventListener('change', function() {
+    const customGroup = document.getElementById('custom_industry_group');
+    const customInput = document.getElementById('custom_industry');
+    if (this.value === 'Custom Industry') {
+      customGroup.style.display = 'block';
+      customInput.required = true;
+    } else {
+      customGroup.style.display = 'none';
+      customInput.required = false;
+      customInput.value = '';
+    }
+  });
+
+  // Custom Roles Management
+  let customRoleCounter = 0;
+  const customRolesContainer = document.getElementById('custom_roles_container');
+  const addCustomRoleBtn = document.getElementById('add_custom_role');
+
+  function addCustomRole() {
+    const roleId = `custom_role_${customRoleCounter++}`;
+    const roleDiv = document.createElement('div');
+    roleDiv.id = roleId;
+    roleDiv.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 10px; align-items: end';
+    
+    roleDiv.innerHTML = `
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="${roleId}_name" style="font-size: 0.9rem; font-weight: 500">Role Name</label>
+        <input
+          type="text"
+          name="custom_role_name_${customRoleCounter - 1}"
+          id="${roleId}_name"
+          placeholder="e.g., Security Engineer"
+          required
+          style="width: 100%"
+        />
+      </div>
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="${roleId}_count" style="font-size: 0.9rem; font-weight: 500">Count</label>
+        <input
+          type="number"
+          name="custom_role_count_${customRoleCounter - 1}"
+          id="${roleId}_count"
+          min="1"
+          max="5"
+          value="1"
+          required
+          style="width: 100%"
+        />
+      </div>
+      <button
+        type="button"
+        onclick="removeCustomRole('${roleId}')"
+        style="padding: 12px 16px; background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid #ef4444; border-radius: 8px; cursor: pointer; font-weight: 600; height: fit-content"
+      >
+        Remove
+      </button>
+    `;
+    
+    customRolesContainer.appendChild(roleDiv);
+  }
+
+  function removeCustomRole(roleId) {
+    const roleDiv = document.getElementById(roleId);
+    if (roleDiv) {
+      roleDiv.remove();
+    }
+  }
+
+  addCustomRoleBtn.addEventListener('click', addCustomRole);
+</script>
 {% endblock %}

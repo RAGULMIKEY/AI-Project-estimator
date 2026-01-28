@@ -1,7 +1,51 @@
 {% extends "base.html" %}<!-- title -->
-{% block title %}Result{% endblock %}<!-- content -->
+{% block title %}AI Estimation Analysis{% endblock %}<!-- content -->
 {% block content %}
-<div class="card">
+<style>
+  /* Override base container to be full-width */
+  .container {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 20px 40px !important;
+  }
+  
+  /* Two-column equal-height layout */
+  .two-column-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+    align-items: stretch;
+  }
+  
+  /* Ensure cards stretch to equal height */
+  .two-column-layout .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  
+  /* Remove all inner scrollbars - let page scroll naturally */
+  .two-column-layout .card,
+  .two-column-layout .card > div {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  
+  /* Responsive: stack on mobile */
+  @media (max-width: 768px) {
+    .container {
+      padding: 20px !important;
+    }
+    .two-column-layout {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+<!-- Two Column Layout: Project Overview and AI Estimation Analysis -->
+<div class="two-column-layout">
+  <!-- Project Overview Summary -->
+  <div class="card" style="display: flex; flex-direction: column">
   <div
     style="
       display: flex;
@@ -12,7 +56,7 @@
       padding-bottom: 10px;
     "
   >
-    <h2>Estimation Result</h2>
+    <h2>Project Overview</h2>
     <span
       class="badge"
       style="
@@ -20,7 +64,7 @@
         color: var(--accent);
         border-color: rgba(16, 185, 129, 0.2);
       "
-      >Submitted Successfully</span
+      >Estimation Complete</span
     >
   </div>
 
@@ -94,70 +138,248 @@
       {% endif %}
     </p>
   </div>
-
-  <div style="margin-top: 30px; display: flex; gap: 15px">
-    <a
-      href="{% url 'estimate_project' %}"
-      class="btn"
-      style="flex: 1; background: transparent; border: 1px solid var(--primary)"
-      >New Estimation</a
-    >
-    <a
-      href="{% url 'download_pdf' %}"
-      class="btn"
-      style="flex: 1; background: var(--accent); color: white"
-      >Download PDF</a
-    >
-    <a href="{% url 'home' %}" class="btn" style="flex: 1">Back to Home</a>
-  </div>
 </div>
-{% endblock %}
 
-<!-- AI Estimation Output -->
-<div
-  class="result-item"
-  style="
-    margin-top: 30px;
-    border-top: 1px solid var(--border);
-    padding-top: 20px;
-  "
->
-  <p class="result-label">AI Estimation Summary</p>
+  <!-- AI Estimation Analysis -->
+  {% if not ai.error and parsed_ai %}
+  <div class="card">
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    "
+  >
+    <h2>AI Estimation Analysis</h2>
+  </div>
 
-  {% if ai.error %}
-  <p style="color: #ef4444">{{ ai.error }}</p>
-  {% else %}
-
-  <div style="display: grid; gap: 15px; margin-top: 10px">
-    <div>
-      <strong>Recommended Tech Stack:</strong>
-      <p>{{ ai.tech_stack }}</p>
+  <!-- Project Overview Recap -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      📌 Project Overview
+    </h3>
+    <div style="display: grid; gap: 8px; font-size: 0.95rem; color: var(--text-muted)">
+      <div><strong style="color: white">Type:</strong> {{ input.project_type }}</div>
+      <div><strong style="color: white">Industry:</strong> {{ input.industry }}</div>
+      {% if input.target_users %}
+      <div><strong style="color: white">Target Users:</strong> {{ input.target_users }}</div>
+      {% endif %}
+      {% if total_team_size > 0 %}
+      <div><strong style="color: white">Team Size:</strong> {{ total_team_size }} {% if total_team_size == 1 %}person{% else %}people{% endif %}</div>
+      {% endif %}
     </div>
+  </div>
 
-    <div>
-      <strong>Estimated Timeline:</strong>
-      <p>{{ ai.timeline }}</p>
+  <!-- Recommended Technology Stack -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      🛠️ Recommended Technology Stack
+    </h3>
+    {% if parsed_ai.tech_stack_bullets %}
+    <ul style="margin-left: 20px; margin-top: 8px; color: white; line-height: 1.8">
+      {% for item in parsed_ai.tech_stack_bullets %}
+      <li style="margin-bottom: 6px">{{ item }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic">No technology stack recommendation available.</p>
+    {% endif %}
+  </div>
+
+  <!-- Project Timeline Breakdown -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      ⏳ Project Timeline Breakdown
+    </h3>
+    {% if parsed_ai.timeline_phases %}
+    <div style="margin-top: 12px; overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem">
+        <thead>
+          <tr style="border-bottom: 2px solid var(--border)">
+            <th style="text-align: left; padding: 12px; color: var(--primary); font-weight: 600; width: 60%">Phase</th>
+            <th style="text-align: left; padding: 12px; color: var(--primary); font-weight: 600; width: 40%">Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for phase in parsed_ai.timeline_phases %}
+          <tr style="border-bottom: 1px solid var(--border)">
+            <td style="padding: 12px; color: white">
+              <div style="font-weight: 500">{{ phase.phase }}</div>
+              {% if phase.details %}
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px">{{ phase.details }}</div>
+              {% endif %}
+            </td>
+            <td style="padding: 12px; color: white; white-space: nowrap">{{ phase.duration }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic">No timeline breakdown available.</p>
+    {% endif %}
+  </div>
 
-    <div>
-      <strong>Cost Estimation:</strong>
-      <p>{{ ai.cost_estimation }}</p>
+  <!-- Cost Estimation -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      💰 Cost Estimation
+    </h3>
+    {% if parsed_ai.cost_data %}
+      {% if parsed_ai.cost_data.total_budget %}
+      <div style="margin-bottom: 16px; padding: 12px; background: rgba(99, 102, 241, 0.1); border-left: 3px solid var(--primary); border-radius: 6px">
+        <div style="font-size: 1.1rem; font-weight: 600; color: var(--primary)">{{ parsed_ai.cost_data.total_budget }}</div>
+      </div>
+      {% endif %}
+      {% if parsed_ai.cost_data.breakdown %}
+      <div style="display: grid; gap: 10px; margin-top: 12px">
+        {% for item in parsed_ai.cost_data.breakdown %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: rgba(255, 255, 255, 0.02); border-radius: 6px; border: 1px solid var(--border); flex-wrap: wrap; gap: 8px">
+          <div style="color: white; flex: 1; min-width: 150px; word-wrap: break-word; overflow-wrap: anywhere; white-space: normal">{{ item.role }}</div>
+          {% if item.percentage %}
+          <div style="color: var(--text-muted); font-size: 0.9rem; white-space: nowrap">{{ item.percentage }}</div>
+          {% endif %}
+          <div style="color: var(--primary); font-weight: 600; white-space: nowrap">{{ item.range }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic">No cost estimation available.</p>
+    {% endif %}
+  </div>
+
+  <!-- Your Team Configuration -->
+  {% if input.team_configuration %}
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      👥 Your Team Configuration
+    </h3>
+    <div style="display: grid; gap: 8px; margin-top: 12px">
+      {% if input.team_configuration.predefined_roles %}
+      {% for role, count in input.team_configuration.predefined_roles.items %}
+      <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255, 255, 255, 0.02); border-radius: 6px; border: 1px solid var(--border)">
+        <span style="color: white">{{ role }}</span>
+        <span style="color: var(--primary); font-weight: 600">{{ count }} {% if count == 1 %}person{% else %}people{% endif %}</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% if input.team_configuration.custom_roles %}
+      {% for custom_role in input.team_configuration.custom_roles %}
+      <div style="display: flex; justify-content: space-between; padding: 8px 12px; background: rgba(255, 255, 255, 0.02); border-radius: 6px; border: 1px solid var(--border)">
+        <span style="color: white">{{ custom_role.name }}</span>
+        <span style="color: var(--primary); font-weight: 600">{{ custom_role.count }} {% if custom_role.count == 1 %}person{% else %}people{% endif %}</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% if not input.team_configuration.predefined_roles and not input.team_configuration.custom_roles %}
+      <p style="color: var(--text-muted); font-style: italic">No team configuration provided.</p>
+      {% endif %}
     </div>
+  </div>
+  {% endif %}
 
-    <div>
-      <strong>Recommended Team Size:</strong>
-      <p>{{ ai.team_size }}</p>
-    </div>
-
-    <div>
-      <strong>Risk Analysis:</strong>
-      <ul>
-        {% for risk in ai.risks %}
-        <li>{{ risk }}</li>
+  <!-- Team Impact Analysis -->
+  {% if parsed_ai.team_impact_analysis %}
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      📊 Team Impact Analysis
+    </h3>
+    <div style="margin-top: 12px; padding: 12px; background: rgba(99, 102, 241, 0.05); border-left: 3px solid var(--primary); border-radius: 6px">
+      <ul style="margin-left: 20px; margin-top: 8px; color: white; line-height: 1.8">
+        {% for impact in parsed_ai.team_impact_analysis %}
+        <li style="margin-bottom: 8px">{{ impact }}</li>
         {% endfor %}
       </ul>
     </div>
   </div>
+  {% endif %}
 
+  <!-- Recommended Team Size -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      💡 Recommended Team Size
+    </h3>
+    {% if parsed_ai.team_items %}
+    <ul style="margin-left: 20px; margin-top: 8px; color: white; line-height: 1.8">
+      {% for item in parsed_ai.team_items %}
+      <li style="margin-bottom: 6px">{{ item }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic">No team size recommendation available.</p>
+    {% endif %}
+  </div>
+
+  <!-- Confidence Score -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border)">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      📊 Confidence Score
+    </h3>
+    <div style="margin-top: 12px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; height: 24px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; position: relative">
+        <div style="height: 100%; width: {{ parsed_ai.confidence_score }}%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 12px; transition: width 0.3s ease"></div>
+      </div>
+      <span style="font-size: 1.1rem; font-weight: 600; color: var(--primary); min-width: 50px; text-align: right">{{ parsed_ai.confidence_score }}%</span>
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px">
+      {% if parsed_ai.confidence_score >= 80 %}
+      High confidence - Well-defined requirements and clear project scope.
+      {% elif parsed_ai.confidence_score >= 60 %}
+      Moderate confidence - Some areas may need further clarification.
+      {% else %}
+      Lower confidence - Additional details would improve estimation accuracy.
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- Potential Risks -->
+  <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: none">
+    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px">
+      ⚠️ Potential Risks
+    </h3>
+    {% if parsed_ai.risks %}
+    <ul style="margin-left: 20px; margin-top: 8px; color: white; line-height: 1.8">
+      {% for risk in parsed_ai.risks %}
+      <li style="margin-bottom: 8px">{{ risk }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p style="color: var(--text-muted); font-style: italic">No specific risks identified.</p>
+    {% endif %}
+  </div>
+</div>
+  {% elif ai.error %}
+  <div class="card" style="grid-column: 1 / -1">
+    <div style="padding: 20px; text-align: center">
+      <h3 style="color: #ef4444; margin-bottom: 12px">Estimation Error</h3>
+      <p style="color: var(--text-muted)">{{ ai.error }}</p>
+      {% if ai.details %}
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px">{{ ai.details }}</p>
+      {% endif %}
+    </div>
+  </div>
   {% endif %}
 </div>
+
+<!-- Navigation Buttons - Centered at Bottom -->
+<div style="display: flex; justify-content: center; gap: 15px; margin-top: 40px">
+  <a
+    href="{% url 'estimate_project' %}"
+    class="btn"
+    style="background: transparent; border: 1px solid var(--primary); min-width: 150px"
+    >New Estimation</a
+  >
+  <a
+    href="{% url 'download_pdf' %}"
+    class="btn"
+    style="background: var(--accent); color: white; min-width: 150px"
+    >Download PDF</a
+  >
+  <a href="{% url 'home' %}" class="btn" style="min-width: 150px">Back to Home</a>
+</div>
+</div>
+{% endblock %}

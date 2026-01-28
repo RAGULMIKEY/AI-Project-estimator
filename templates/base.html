@@ -101,6 +101,7 @@
 
       input[type="text"],
       input[type="email"],
+      input[type="number"],
       select,
       textarea {
         width: 100%;
@@ -112,6 +113,12 @@
         font-family: inherit;
         font-size: 1rem;
         transition: border-color 0.3s ease;
+      }
+
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        opacity: 1;
+        cursor: pointer;
       }
 
       input:focus,

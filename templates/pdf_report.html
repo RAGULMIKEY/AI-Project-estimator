@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Project Estimation Report</title>
+    <style>
+        @page {
+            size: letter;
+            margin: 0.75in;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: white;
+        }
+        
+        h1 {
+            font-size: 28pt;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 24pt;
+            margin-top: 0;
+            page-break-after: avoid;
+        }
+        
+        h2 {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 24pt;
+            margin-bottom: 12pt;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #34495e;
+            margin-top: 16pt;
+            margin-bottom: 8pt;
+            page-break-after: avoid;
+        }
+        
+        .overview-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 16pt;
+        }
+        
+        .overview-row {
+            display: table-row;
+        }
+        
+        .overview-label {
+            display: table-cell;
+            font-weight: bold;
+            padding-right: 16pt;
+            padding-bottom: 6pt;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+        
+        .overview-value {
+            display: table-cell;
+            padding-bottom: 6pt;
+            vertical-align: top;
+        }
+        
+        ul {
+            list-style-type: disc;
+            margin-left: 24pt;
+            margin-top: 8pt;
+            margin-bottom: 16pt;
+            padding-left: 0;
+        }
+        
+        li {
+            margin-bottom: 8pt;
+            line-height: 1.6;
+            page-break-inside: avoid;
+        }
+        
+        /* Prevent breaking of currency values and numbers */
+        .currency, .cost-item {
+            white-space: nowrap;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8pt;
+            margin-bottom: 16pt;
+            page-break-inside: avoid;
+        }
+        
+        thead {
+            background-color: #34495e;
+            color: white;
+        }
+        
+        th {
+            padding: 10pt 12pt;
+            text-align: left;
+            font-weight: bold;
+            font-size: 11pt;
+            border: 1px solid #2c3e50;
+        }
+        
+        td {
+            padding: 10pt 12pt;
+            border: 1px solid #dee2e6;
+            font-size: 11pt;
+            vertical-align: top;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tbody tr:nth-child(odd) {
+            background-color: white;
+        }
+        
+        .timeline-phase {
+            width: 65%;
+            word-break: break-word;
+        }
+        
+        .timeline-duration {
+            width: 35%;
+            white-space: nowrap;
+        }
+        
+        .confidence-score {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-top: 8pt;
+            margin-bottom: 16pt;
+            padding: 8pt;
+            background-color: #f8f9fa;
+            border-left: 4pt solid #34495e;
+            page-break-inside: avoid;
+        }
+        
+        .confidence-high {
+            border-left-color: #27ae60;
+            background-color: #e8f8f5;
+        }
+        
+        .confidence-moderate {
+            border-left-color: #f39c12;
+            background-color: #fef5e7;
+        }
+        
+        .confidence-low {
+            border-left-color: #e74c3c;
+            background-color: #fdeaea;
+        }
+        
+        .section {
+            margin-bottom: 20pt;
+            page-break-inside: avoid;
+        }
+        
+        
+        /* Ensure proper spacing */
+        p {
+            margin-bottom: 8pt;
+            page-break-inside: avoid;
+        }
+        
+        .spacer {
+            height: 12pt;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Project Estimation Report</h1>
+    
+    <!-- Project Overview -->
+    <section class="section">
+        <h2>Project Overview</h2>
+        <div class="overview-grid">
+            {% if input.project_type %}
+            <div class="overview-row">
+                <div class="overview-label">Project Type:</div>
+                <div class="overview-value">{{ input.project_type }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.industry %}
+            <div class="overview-row">
+                <div class="overview-label">Industry:</div>
+                <div class="overview-value">{{ input.industry }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.target_users %}
+            <div class="overview-row">
+                <div class="overview-label">Target Users:</div>
+                <div class="overview-value">{{ input.target_users }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.timeline %}
+            <div class="overview-row">
+                <div class="overview-label">Proposed Timeline:</div>
+                <div class="overview-value">{{ input.timeline }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.budget %}
+            <div class="overview-row">
+                <div class="overview-label">Budget Range:</div>
+                <div class="overview-value">{{ input.budget }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.description %}
+            <div class="overview-row">
+                <div class="overview-label">Description:</div>
+                <div class="overview-value">{{ input.description }}</div>
+            </div>
+            {% endif %}
+            
+            {% if input.features %}
+            <div class="overview-row">
+                <div class="overview-label">Selected Features:</div>
+                <div class="overview-value">
+                    {% for feature in input.features %}{{ feature }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+    
+    <!-- Recommended Technology Stack -->
+    <section class="section">
+        <h2>Recommended Technology Stack</h2>
+        {{ tech_stack_html|safe }}
+    </section>
+    
+    <!-- Project Timeline Breakdown -->
+    <section class="section">
+        <h2>Project Timeline Breakdown</h2>
+        {{ timeline_table_html|safe }}
+    </section>
+    
+    <!-- Cost Estimation -->
+    <section class="section">
+        <h2>Cost Estimation</h2>
+        {{ cost_estimation_html|safe }}
+    </section>
+    
+    <!-- Your Team Configuration -->
+    {% if team_config_html %}
+    <section class="section">
+        <h2>Your Team Configuration</h2>
+        {{ team_config_html|safe }}
+    </section>
+    {% endif %}
+    
+    <!-- Team Impact Analysis -->
+    {% if team_impact_html %}
+    <section class="section">
+        <h2>Team Impact Analysis</h2>
+        {{ team_impact_html|safe }}
+    </section>
+    {% endif %}
+    
+    <!-- Recommended Team Size -->
+    <section class="section">
+        <h2>Recommended Team Size</h2>
+        {{ team_size_html|safe }}
+    </section>
+    
+    <!-- Confidence Score -->
+    <section class="section">
+        <h2>Confidence Score</h2>
+        {{ confidence_score_html|safe }}
+    </section>
+    
+    <!-- Potential Risks -->
+    <section class="section">
+        <h2>Potential Risks</h2>
+        {{ risks_html|safe }}
+    </section>
+</body>
+</html>
