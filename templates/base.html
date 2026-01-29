@@ -205,12 +205,54 @@
       .animate-fade {
         animation: fadeIn 0.5s ease forwards;
       }
+
+      .btn-logout {
+        background-color: #ef4444;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-block;
+      }
+
+      .btn-logout:hover {
+        background-color: #dc2626;
+        transform: translateY(-1px);
+      }
+
+      .btn-login {
+        background-color: var(--accent);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        display: inline-block;
+      }
+
+      .btn-login:hover {
+        background-color: #059669;
+        transform: translateY(-1px);
+      }
     </style>
   </head>
   <body>
     <div class="container">
       <header>
-        <div class="badge">AI/ML Solutions</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div class="badge">AI/ML Solutions</div>
+          {% if user.is_authenticated %}
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <span style="color: var(--text-muted); font-size: 0.9rem;">{{ user.name }}</span>
+              <a href="{% url 'logout_user' %}" class="btn-logout">Logout</a>
+            </div>
+          {% else %}
+            <a href="{% url 'signin_page' %}" class="btn-login">Sign In</a>
+          {% endif %}
+        </div>
         <h1>AI Project Estimator</h1>
         <p style="color: var(--text-muted)">
           Architecting the future with precision

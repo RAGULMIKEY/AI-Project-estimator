@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="text-align: center; margin-bottom: 30px">Login</h2>
+  
+  {% if messages %}
+    <div style="margin-bottom: 20px">
+      {% for message in messages %}
+        <div style="padding: 12px; border-radius: 8px; margin-bottom: 10px; 
+                    {% if message.tags == 'error' %}background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3);
+                    {% else %}background-color: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3);{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  
+  <form method="POST" action="{% url 'login_page' %}">
+    {% csrf_token %}
+    
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input 
+        type="email" 
+        id="email" 
+        name="email" 
+        required 
+        autofocus
+        placeholder="your.email@example.com"
+        style="width: 100%; padding: 14px 16px; border-radius: 8px; border: 2px solid var(--border); background-color: #0f172a; color: white; font-family: inherit; font-size: 1rem; transition: all 0.3s ease;"
+        onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.1)'"
+        onblur="this.style.borderColor='var(--border)'; this.style.boxShadow='none'"
+      />
+    </div>
+    
+    <div class="form-group" style="position: relative;">
+      <label for="password">Password</label>
+      <div style="position: relative;">
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          required
+          placeholder="Enter your password"
+          style="width: 100%; padding: 14px 16px; padding-right: 50px; border-radius: 8px; border: 2px solid var(--border); background-color: #0f172a; color: white; font-family: inherit; font-size: 1rem; transition: all 0.3s ease;"
+          onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(99, 102, 241, 0.1)'"
+          onblur="this.style.borderColor='var(--border)'; this.style.boxShadow='none'"
+        />
+        <button 
+          type="button" 
+          id="togglePassword"
+          style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 8px; transition: color 0.3s ease;"
+          onmouseover="this.style.color='var(--primary)'"
+          onmouseout="this.style.color='var(--text-muted)'"
+          onclick="togglePasswordVisibility()"
+        >
+          👁️
+        </button>
+      </div>
+      <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+        <div id="passwordStrength" style="flex: 1; height: 4px; background-color: var(--border); border-radius: 2px; overflow: hidden;">
+          <div id="passwordStrengthBar" style="height: 100%; width: 0%; background-color: var(--primary); transition: all 0.3s ease;"></div>
+        </div>
+        <span id="passwordStrengthText" style="font-size: 0.85rem; color: var(--text-muted); min-width: 60px; text-align: right;"></span>
+      </div>
+    </div>
+    
+    <button type="submit" class="btn" style="width: 100%; margin-top: 20px; padding: 14px; font-size: 1.05rem; font-weight: 600;">
+      Sign In
+    </button>
+  </form>
+  
+  <div style="text-align: center; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border)">
+    <p style="color: var(--text-muted); margin-bottom: 10px">
+      Don't have an account?
+    </p>
+    <p style="color: var(--text-muted); font-size: 0.9rem">
+      Use the API endpoint <code style="background: rgba(99, 102, 241, 0.1); padding: 2px 6px; border-radius: 4px;">POST /api/auth/register</code> to create an account.
+    </p>
+  </div>
+</div>
+
+<script>
+  function togglePasswordVisibility() {
+    const passwordInput = document.getElementById('password');
+    const toggleButton = document.getElementById('togglePassword');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleButton.textContent = '🙈';
+    } else {
+      passwordInput.type = 'password';
+      toggleButton.textContent = '👁️';
+    }
+  }
+  
+  // Password strength indicator
+  document.getElementById('password').addEventListener('input', function(e) {
+    const password = e.target.value;
+    const strengthBar = document.getElementById('passwordStrengthBar');
+    const strengthText = document.getElementById('passwordStrengthText');
+    
+    let strength = 0;
+    let color = '#ef4444';
+    let text = 'Weak';
+    
+    if (password.length >= 8) strength += 25;
+    if (password.length >= 12) strength += 25;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 12.5;
+    if (/[^a-zA-Z0-9]/.test(password)) strength += 12.5;
+    
+    if (strength >= 75) {
+      color = '#10b981';
+      text = 'Strong';
+    } else if (strength >= 50) {
+      color = '#f59e0b';
+      text = 'Medium';
+    } else if (strength > 0) {
+      color = '#ef4444';
+      text = 'Weak';
+    } else {
+      text = '';
+    }
+    
+    strengthBar.style.width = strength + '%';
+    strengthBar.style.backgroundColor = color;
+    strengthText.textContent = text;
+    strengthText.style.color = color;
+  });
+</script>
+{% endblock %}

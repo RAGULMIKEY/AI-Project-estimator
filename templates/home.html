@@ -1,11 +1,102 @@
-{% extends "base.html" %}<!-- block title -->
-{% block title %}Home{% endblock %}<!-- block content -->
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
 {% block content %}
-<div class="card" style="text-align: center">
-  <h2 style="margin-bottom: 20px">Welcome to the AI Project Estimator</h2>
-  <p style="margin-bottom: 30px; color: var(--text-muted)">
-    Get an instant estimation for your AI/ML project requirements.
-  </p>
-  <a href="{% url 'estimate_project' %}" class="btn">Start Estimation</a>
-</div>
+{% if user.is_authenticated %}
+  <!-- User Welcome Section -->
+  <div class="card" style="margin-bottom: 30px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(192, 132, 252, 0.1) 100%); border: 1px solid rgba(99, 102, 241, 0.3);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+      <div>
+        <h2 style="margin-bottom: 8px; color: var(--text); font-size: 1.8rem;">
+          Welcome back, <span style="color: var(--primary);">{{ user.name }}</span>! 👋
+        </h2>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.95rem;">
+          {{ user.email }}
+        </p>
+      </div>
+      <a href="{% url 'estimate_project' %}" class="btn" style="white-space: nowrap;">
+        + New Estimation
+      </a>
+    </div>
+  </div>
+
+  <!-- Estimation History Section -->
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+      <h2 style="margin: 0; font-size: 1.5rem; color: var(--text);">Estimation History</h2>
+      <span style="color: var(--text-muted); font-size: 0.9rem;">
+        {{ estimations|length }} recent
+      </span>
+    </div>
+
+    {% if estimations %}
+      <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% for estimation in estimations %}
+          <div style="padding: 20px; background-color: #0f172a; border: 1px solid var(--border); border-radius: 12px; transition: all 0.3s ease; cursor: pointer;"
+               onmouseover="this.style.borderColor='var(--primary)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(99, 102, 241, 0.2)'"
+               onmouseout="this.style.borderColor='var(--border)'; this.style.transform='translateY(0)'; this.style.boxShadow='none'"
+               onclick="window.location.href='{% url 'estimation_result_by_id' estimation.id %}'">
+            <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 15px;">
+              <div style="flex: 1; min-width: 200px;">
+                <h3 style="margin: 0 0 8px 0; color: var(--text); font-size: 1.1rem; font-weight: 600;">
+                  {{ estimation.project_type }}
+                </h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+                  <span style="padding: 4px 12px; background-color: rgba(99, 102, 241, 0.1); color: var(--primary); border-radius: 6px; font-size: 0.85rem; border: 1px solid rgba(99, 102, 241, 0.2);">
+                    {{ estimation.industry }}
+                  </span>
+                  <span style="padding: 4px 12px; background-color: rgba(16, 185, 129, 0.1); color: var(--accent); border-radius: 6px; font-size: 0.85rem; border: 1px solid rgba(16, 185, 129, 0.2);">
+                    Team: {{ estimation.team_size }}
+                  </span>
+                  <span style="padding: 4px 12px; background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; border-radius: 6px; font-size: 0.85rem; border: 1px solid rgba(245, 158, 11, 0.2);">
+                    Confidence: {{ estimation.confidence_score }}%
+                  </span>
+                </div>
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem;">
+                  Created: {{ estimation.created_at|date:"M d, Y g:i A" }}
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <a href="{% url 'estimation_result_by_id' estimation.id %}" 
+                   style="padding: 8px 16px; background-color: var(--primary); color: white; text-decoration: none; border-radius: 6px; font-size: 0.9rem; transition: all 0.3s ease;"
+                   onmouseover="this.style.backgroundColor='var(--primary-hover)'"
+                   onmouseout="this.style.backgroundColor='var(--primary)'">
+                  View
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+        <div style="font-size: 3rem; margin-bottom: 15px;">📊</div>
+        <p style="margin-bottom: 10px; font-size: 1.1rem;">No estimations yet</p>
+        <p style="margin-bottom: 20px; font-size: 0.9rem;">Create your first project estimation to get started!</p>
+        <a href="{% url 'estimate_project' %}" class="btn">
+          Create First Estimation
+        </a>
+      </div>
+    {% endif %}
+  </div>
+{% else %}
+  <!-- Guest Welcome Section -->
+  <div class="card" style="text-align: center">
+    <h2 style="margin-bottom: 20px">Welcome to the AI Project Estimator</h2>
+    <p style="margin-bottom: 30px; color: var(--text-muted)">
+      Get an instant estimation for your AI/ML project requirements.
+    </p>
+    <a href="{% url 'signin_page' %}" class="btn" style="width: 100%; max-width: 300px; margin: 0 auto;">
+      Sign In to Get Started
+    </a>
+    
+    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border)">
+      <p style="color: var(--text-muted); margin-bottom: 15px">
+        Or continue as guest
+      </p>
+      <a href="{% url 'estimate_project' %}" class="btn" style="background-color: var(--accent); width: 100%; max-width: 300px; margin: 0 auto;">
+        Start Estimation (Guest)
+      </a>
+    </div>
+  </div>
+{% endif %}
 {% endblock %}
